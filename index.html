@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Anshu AI All-in-One — Assistant, Live Attendance & Universal ID Studio</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --surface: #131a30;
+      --surface-2: #1b2442;
+      --border: #2a365f;
+      --text: #eef2ff;
+      --muted: #9aa7cc;
+      --primary: #6366f1;
+      --primary-2: #4f46e5;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #182246, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(12px);
+      background: rgba(11, 16, 32, 0.9);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+    }
+
+    .header-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #6366f1, #06b6d4);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 18px;
+      color: #fff;
+    }
+
+    .brand h1 { font-size: 1.05rem; font-weight: 700; }
+    .brand p { font-size: 0.78rem; color: var(--muted); }
+
+    .nav-tabs { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .tab-btn, .ext-link {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.86rem;
+      text-decoration: none;
+      transition: 0.15s ease;
+    }
+    .tab-btn:hover, .ext-link:hover { color: var(--text); border-color: var(--primary); }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .ext-link { color: #a5f3fc; border-color: #0891b2; }
+
+    main { max-width: 1220px; margin: 22px auto; padding: 0 18px 40px; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .grid-2 { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 18px; }
+    @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+
+    .card h2 {
+      font-size: 1.05rem;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .stat-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+    .stat-box .label { font-size: 0.78rem; color: var(--muted); }
+    .stat-box .value { font-size: 1.5rem; font-weight: 800; margin-top: 2px; }
+
+    label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
+    input, select {
+      width: 100%;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 11px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--primary); }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 9px;
+      padding: 9px 14px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      color: #fff;
+      background: var(--primary);
+      transition: 0.15s ease;
+    }
+    .btn:hover { background: var(--primary-2); }
+    .btn-sm { padding: 5px 10px; font-size: 0.78rem; border-radius: 7px; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .btn-outline:hover { border-color: var(--primary); background: var(--surface-2); }
+    .btn-success { background: var(--success); }
+    .btn-warning { background: var(--warning); color: #111827; }
+    .btn-danger { background: var(--danger); }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .toolbar-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    th { color: var(--muted); font-weight: 600; font-size: 0.8rem; }
+    .table-wrap { overflow-x: auto; }
+
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
+    .badge-Present { background: rgba(16,185,129,0.18); color: #34d399; }
+    .badge-Absent { background: rgba(239,68,68,0.18); color: #f87171; }
+    .badge-Late { background: rgba(245,158,11,0.18); color: #fbbf24; }
+    .badge-Unmarked { background: rgba(154,167,204,0.15); color: var(--muted); }
+
+    .chat-box {
+      height: 400px;
+      overflow-y: auto;
+      background: #0d1326;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .msg { max-width: 85%; padding: 10px 13px; border-radius: 12px; font-size: 0.88rem; white-space: pre-wrap; }
+    .msg.user { align-self: flex-end; background: var(--primary); color: #fff; }
+    .msg.bot { align-self: flex-start; background: var(--surface-2); border: 1px solid var(--border); color: var(--text); }
+    .chat-input-row { display: flex; gap: 8px; }
+
+    .quick-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .chip {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      cursor: pointer;
+    }
+    .chip:hover { color: var(--text); border-color: var(--primary); }
+
+    .id-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: #0d1326;
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+    }
+
+    .id-card {
+      width: 330px;
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+      border: 1px solid #cbd5e1;
+      break-inside: avoid;
+    }
+    .id-card-header { padding: 14px 16px; color: #ffffff; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .id-card-org { font-weight: 800; font-size: 0.95rem; }
+    .id-card-type {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      background: rgba(255,255,255,0.24);
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .id-card-body { padding: 16px; display: flex; gap: 14px; align-items: center; }
+    .id-photo {
+      width: 82px;
+      height: 94px;
+      border-radius: 10px;
+      background: #e2e8f0;
+      border: 2px solid #cbd5e1;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1.4rem;
+      color: #475569;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .id-photo img { width: 100%; height: 100%; object-fit: cover; }
+    .id-meta h3 { font-size: 1.05rem; font-weight: 800; color: #0f172a; }
+    .id-meta .role { font-size: 0.82rem; font-weight: 600; color: #475569; margin-bottom: 6px; }
+    .id-meta .row { font-size: 0.76rem; color: #334155; margin-top: 2px; }
+    .id-card-footer {
+      border-top: 1px solid #e2e8f0;
+      background: #f8fafc;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .id-qr-box { display: flex; align-items: center; gap: 8px; }
+    .id-valid { font-size: 0.72rem; color: #475569; text-align: right; }
+
+    #batchPrintArea { display: none; }
+
+    @media print {
+      body * { visibility: hidden !important; }
+      body:not(.print-batch) #idCardPrintArea,
+      body:not(.print-batch) #idCardPrintArea * {
+        visibility: visible !important;
+      }
+      body:not(.print-batch) #idCardPrintArea {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        background: #fff;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      body.print-batch #batchPrintArea,
+      body.print-batch #batchPrintArea * {
+        visibility: visible !important;
+      }
+      body.print-batch #batchPrintArea {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        display: flex !important;
+        flex-wrap: wrap;
+        gap: 16px;
+        padding: 16px;
+        justify-content: center;
+        background: #fff;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-badge">A</div>
+        <div>
+          <h1>Anshu AI Assistant</h1>
+          <p id="liveClock">Live Workspace • Attendance & Universal IDs</p>
+        </div>
+      </div>
+      <nav class="nav-tabs">
+        <button class="tab-btn active" data-tab="assistant">Anshu AI Assistant</button>
+        <button class="tab-btn" data-tab="attendance">Live Attendance Register</button>
+        <button class="tab-btn" data-tab="idcards">ID Card Generator</button>
+        <a class="ext-link" href="https://ai.studio/apps/ce58fd8f-a22f-4bf0-b650-06468167ef79" target="_blank" rel="noopener noreferrer">Open AI Studio App ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- TAB 1: ANSHU AI ASSISTANT -->
+    <section id="tab-assistant" class="panel active">
+      <div class="grid-2">
+        <div class="card">
+          <h2>
+            <span>Anshu AI Assistant</span>
+            <span id="aiModeBadge" class="badge badge-Present">Smart Local Mode</span>
+          </h2>
+
+          <div class="quick-chips">
+            <button class="chip" onclick="sendQuickPrompt('Show today attendance summary')">Attendance Summary</button>
+            <button class="chip" onclick="sendQuickPrompt('Who is present today?')">Who is Present?</button>
+            <button class="chip" onclick="sendQuickPrompt('Who is absent today?')">Who is Absent?</button>
+            <button class="chip" onclick="sendQuickPrompt('Mark all unmarked as Present')">Mark Unmarked Present</button>
+            <button class="chip" onclick="sendQuickPrompt('Make ID for Anshu Sharma')">Make ID Card</button>
+            <button class="chip" onclick="sendQuickPrompt('Help')">Commands Help</button>
+          </div>
+
+          <div id="chatBox" class="chat-box"></div>
+
+          <form id="chatForm" class="chat-input-row">
+            <input id="chatInput" type="text" placeholder="Try: 'Mark Priya Present', 'Add Rahul', 'Make ID for Priya', or ask anything..." required />
+            <button class="btn" type="submit">Send</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>AI Studio Link, Settings & Live Snapshot</h2>
+          <div style="background:var(--surface-2); border:1px solid var(--border); border-radius:10px; padding:12px; margin-bottom:14px;">
+            <div style="font-size:0.8rem; color:var(--muted); margin-bottom:4px;">Linked Google AI Studio App:</div>
+            <a href="https://ai.studio/apps/ce58fd8f-a22f-4bf0-b650-06468167ef79" target="_blank" rel="noopener noreferrer" style="color:#a5f3fc; font-size:0.84rem; word-break:break-all;">
+              https://ai.studio/apps/ce58fd8f-a22f-4bf0-b650-06468167ef79
+            </a>
+          </div>
+
+          <p style="font-size:0.84rem; color:var(--muted); margin-bottom:12px;">
+            Works offline for all attendance & ID commands. Optionally add your Gemini API key below (saved only in your browser—never commit keys to public GitHub code).
+          </p>
+
+          <div class="form-grid" style="grid-template-columns:1fr;">
+            <div>
+              <label for="geminiKeyInput">Gemini API Key (Optional)</label>
+              <input id="geminiKeyInput" type="password" placeholder="AIza..." />
+            </div>
+            <div>
+              <label for="geminiModelSelect">Gemini Model</label>
+              <select id="geminiModelSelect">
+                <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
+                <option value="gemini-3.8-flash">gemini-3.8-flash</option>
+              </select>
+            </div>
+          </div>
+          <div class="toolbar-group" style="margin-bottom:16px;">
+            <button class="btn" type="button" onclick="saveAISettings()">Save Key</button>
+            <button class="btn btn-outline" type="button" onclick="clearAISettings()">Remove Key</button>
+          </div>
+
+          <h2>Today's Snapshot</h2>
+          <div class="stats-row" id="assistantSnapshot"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: LIVE ATTENDANCE REGISTER -->
+    <section id="tab-attendance" class="panel">
+      <div class="stats-row" id="attendanceStats"></div>
+
+      <div class="card" style="margin-bottom:18px;">
+        <h2>Add Person to Live Register</h2>
+        <form id="addMemberForm">
+          <div class="form-grid">
+            <div>
+              <label>Full Name *</label>
+              <input id="mName" type="text" placeholder="e.g. Anshu Kumar" required />
+            </div>
+            <div>
+              <label>ID / Roll / Emp Code *</label>
+              <input id="mCode" type="text" placeholder="e.g. ID-104" required />
+            </div>
+            <div>
+              <label>Category / Group</label>
+              <input id="mCategory" type="text" placeholder="Student / Staff / Event / Gym" value="General" />
+            </div>
+            <div>
+              <label>Role / Class / Dept</label>
+              <input id="mRole" type="text" placeholder="e.g. Class 12 / Engineer" />
+            </div>
+            <div>
+              <label>Contact / Extra Info</label>
+              <input id="mExtra" type="text" placeholder="Phone / Blood Group / Zone" />
+            </div>
+          </div>
+          <button class="btn" type="submit">+ Add to Register</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="toolbar">
+          <div class="toolbar-group">
+            <div>
+              <label>Register Date</label>
+              <input id="attDate" type="date" />
+            </div>
+            <div>
+              <label>Search</label>
+              <input id="attSearch" type="text" placeholder="Search name, ID, role..." />
+            </div>
+            <div>
+              <label>Category</label>
+              <select id="attCategoryFilter">
+                <option value="ALL">All Categories</option>
+              </select>
+            </div>
+            <div>
+              <label>Status</label>
+              <select id="attFilter">
+                <option value="ALL">All Statuses</option>
+                <option value="Present">Present</option>
+                <option value="Absent">Absent</option>
+                <option value="Late">Late</option>
+                <option value="Unmarked">Unmarked</option>
+              </select>
+            </div>
+          </div>
+          <div class="toolbar-group">
+            <button class="btn btn-success" type="button" onclick="markAllUnmarkedPresent()">Mark Unmarked Present</button>
+            <button class="btn btn-outline" type="button" onclick="exportCSV()">Export CSV</button>
+            <button class="btn btn-outline" type="button" onclick="exportJSON()">Backup JSON</button>
+            <button class="btn btn-outline" type="button" onclick="triggerImportJSON()">Restore JSON</button>
+            <input id="importJsonInput" type="file" accept=".json,application/json" style="display:none;" onchange="handleImportJSON(event)" />
+            <button class="btn btn-danger" type="button" onclick="resetDemoData()">Clear All</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID Code</th>
+                <th>Name</th>
+                <th>Category / Role</th>
+                <th>Status</th>
+                <th>Marked At</th>
+                <th>Quick Mark</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="attendanceBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: UNIVERSAL ID CARD GENERATOR -->
+    <section id="tab-idcards" class="panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Universal ID Card Generator (For Anything)</h2>
+
+          <div class="form-grid">
+            <div>
+              <label>Quick Purpose Preset</label>
+              <select id="idPresetSelect" onchange="applyIDPreset(this.value)">
+                <option value="">-- Choose Preset Template --</option>
+                <option value="student">Student / School ID</option>
+                <option value="staff">Office / Employee ID</option>
+                <option value="event">Event / VIP Pass</option>
+                <option value="visitor">Visitor / Guest Pass</option>
+                <option value="club">Gym / Club Membership</option>
+              </select>
+            </div>
+            <div>
+              <label>Auto-Fill from Attendance Register</label>
+              <select id="idRegisterSelect" onchange="loadMemberToIDCard(this.value)">
+                <option value="">-- Select person or type manually --</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div>
+              <label>Organization / Event / Club Name</label>
+              <input id="idOrg" type="text" value="Anshu Academy & Hub" oninput="renderIDCard()" />
+            </div>
+            <div>
+              <label>Card Type</label>
+              <input id="idType" type="text" value="MEMBER ID" oninput="renderIDCard()" />
+            </div>
+            <div>
+              <label>Full Name</label>
+              <input id="idName" type="text" value="Anshu Sharma" oninput="renderIDCard()" />
+            </div>
+            <div>
+              <label>ID Number</label>
+              <input id="idNumber" type="text" value="ID-101" oninput="renderIDCard()" />
+            </div>
+            <div>
+              <label>Role / Dept / Class</label>
+              <input id="idRole" type="text" value="Administrator" oninput="renderIDCard()" />
+            </div>
+            <div>
+              <label>Extra Line (Phone / Blood / Zone)</label>
+              <input id="idExtra" type="text" value="Access: All Zones" oninput="renderIDCard()" />
+            </div>
+            <div>
+              <label>Valid Thru</label>
+              <input id="idValid" type="text" value="Dec 2027" oninput="renderIDCard()" />
+            </div>
+            <div>
+              <label>Theme Color</label>
+              <input id="idColor" type="color" value="#4f46e5" oninput="renderIDCard()" style="height:39px; padding:3px;" />
+            </div>
+          </div>
+
+          <div style="margin-bottom:14px;">
+            <label>Upload Photo</label>
+            <input id="idPhotoInput" type="file" accept="image/*" onchange="handlePhotoUpload(event)" />
+          </div>
+
+          <div class="toolbar-group">
+            <button class="btn" type="button" onclick="printSingleID()">Print / Save Current ID</button>
+            <button class="btn btn-success" type="button" onclick="printBatchIDs()">Batch Print All Register IDs</button>
+            <button class="btn btn-outline" type="button" onclick="clearIDPhoto()">Remove Photo</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Live ID Card Preview</h2>
+          <div class="id-stage">
+            <div id="idCardPrintArea">
+              <div class="id-card" id="idCardPreview"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="batchPrintArea"></div>
+
+  <script>
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function safeColor(hex) {
+      return /^#[0-9a-fA-F]{6}$/.test(hex) ? hex : "#4f46e5";
+    }
+
+    function todayISO() {
+      const d = new Date();
+      return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    }
+
+    function nowTime() {
+      return new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    }
+
+    const STORAGE_MEMBERS = "anshu_members_v1";
+    const STORAGE_ATT = "anshu_attendance_v1";
+    const STORAGE_KEY = "anshu_gemini_key";
+    const STORAGE_MODEL = "anshu_gemini_model";
+
+    const DEFAULT_MEMBERS = [
+      { id: "m1", code: "ID-101", name: "Anshu Sharma", category: "Staff", role: "Administrator", extra: "Access: All Zones", photo: "" },
+      { id: "m2", code: "ID-102", name: "Priya Verma", category: "Student", role: "Batch A", extra: "Roll: 12", photo: "" },
+      { id: "m3", code: "ID-103", name: "Rohit Singh", category: "Event Pass", role: "Volunteer", extra: "Stage Crew", photo: "" }
+    ];
+
+    let members = JSON.parse(localStorage.getItem(STORAGE_MEMBERS) || "null");
+    if (!Array.isArray(members)) {
+      members = DEFAULT_MEMBERS;
+      localStorage.setItem(STORAGE_MEMBERS, JSON.stringify(members));
+    }
+
+    let attendance = JSON.parse(localStorage.getItem(STORAGE_ATT) || "{}");
+    let currentPhotoDataUrl = "";
+
+    function saveData() {
+      localStorage.setItem(STORAGE_MEMBERS, JSON.stringify(members));
+      localStorage.setItem(STORAGE_ATT, JSON.stringify(attendance));
+      refreshAll();
+    }
+
+    function updateClock() {
+      document.getElementById("liveClock").textContent = "Live • " + new Date().toLocaleString();
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    function switchTab(tabName) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabName));
+      document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === "tab-" + tabName));
+    }
+
+    const attDateInput = document.getElementById("attDate");
+    attDateInput.value = todayISO();
+    attDateInput.addEventListener("change", renderAttendance);
+    document.getElementById("attSearch").addEventListener("input", renderAttendance);
+    document.getElementById("attFilter").addEventListener("change", renderAttendance);
+    document.getElementById("attCategoryFilter").addEventListener("change", renderAttendance);
+
+    document.getElementById("addMemberForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const name = document.getElementById("mName").value.trim();
+      const code = document.getElementById("mCode").value.trim();
+      const category = document.getElementById("mCategory").value.trim() || "General";
+      const role = document.getElementById("mRole").value.trim() || "Member";
+      const extra = document.getElementById("mExtra").value.trim();
+      if (!name || !code) return;
+
+      members.push({ id: "m_" + Date.now(), name, code, category, role, extra, photo: "" });
+      e.target.reset();
+      document.getElementById("mCategory").value = "General";
+      saveData();
+    });
+
+    function markStatus(memberId, status, dateStr = attDateInput.value) {
+      if (!attendance[dateStr]) attendance[dateStr] = {};
+      attendance[dateStr][memberId] = { status, time: nowTime() };
+      saveData();
+    }
+
+    function markAllUnmarkedPresent() {
+      const dateStr = attDateInput.value || todayISO();
+      if (!attendance[dateStr]) attendance[dateStr] = {};
+      let count = 0;
+      members.forEach(m => {
+        if (!attendance[dateStr][m.id]) {
+          attendance[dateStr][m.id] = { status: "Present", time: nowTime() };
+          count++;
+        }
+      });
+      saveData();
+      alert(count ? `Marked ${count} unmarked person(s) as Present for ${dateStr}.` : "Everyone is already marked for this date.");
+    }
+
+    function deleteMember(memberId) {
+      if (!confirm("Remove this person from the register?")) return;
+      members = members.filter(m => m.id !== memberId);
+      saveData();
+    }
+
+    function getDaySummary(dateStr = todayISO()) {
+      const dayMap = attendance[dateStr] || {};
+      let present = 0, absent = 0, late = 0, unmarked = 0;
+      members.forEach(m => {
+        const st = dayMap[m.id]?.status;
+        if (st === "Present") present++;
+        else if (st === "Absent") absent++;
+        else if (st === "Late") late++;
+        else unmarked++;
+      });
+      const total = members.length;
+      const pct = total ? Math.round(((present + late) / total) * 100) : 0;
+      return { total, present, absent, late, unmarked, pct };
+    }
+
+    function renderStats(targetId, dateStr) {
+      const s = getDaySummary(dateStr);
+      document.getElementById(targetId).innerHTML = `
+        <div class="stat-box"><div class="label">Total Registered</div><div class="value">${s.total}</div></div>
+        <div class="stat-box"><div class="label">Present</div><div class="value" style="color:var(--success)">${s.present}</div></div>
+        <div class="stat-box"><div class="label">Absent</div><div class="value" style="color:var(--danger)">${s.absent}</div></div>
+        <div class="stat-box"><div class="label">Late</div><div class="value" style="color:var(--warning)">${s.late}</div></div>
+        <div class="stat-box"><div class="label">Attendance %</div><div class="value">${s.pct}%</div></div>
+      `;
+    }
+
+    function populateCategoryFilter() {
+      const sel = document.getElementById("attCategoryFilter");
+      const current = sel.value;
+      const cats = Array.from(new Set(members.map(m => m.category || "General"))).sort();
+      sel.innerHTML = `<option value="ALL">All Categories</option>` +
+        cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+      if (cats.includes(current)) sel.value = current;
+    }
+
+    function renderAttendance() {
+      const dateStr = attDateInput.value || todayISO();
+      const q = document.getElementById("attSearch").value.trim().toLowerCase();
+      const filter = document.getElementById("attFilter").value;
+      const catFilter = document.getElementById("attCategoryFilter").value;
+      const dayMap = attendance[dateStr] || {};
+
+      renderStats("attendanceStats", dateStr);
+      renderStats("assistantSnapshot", todayISO());
+
+      const rows = members.filter(m => {
+        const rec = dayMap[m.id];
+        const status = rec ? rec.status : "Unmarked";
+        const matchQ = !q ||
+          m.name.toLowerCase().includes(q) ||
+          m.code.toLowerCase().includes(q) ||
+          (m.category || "").toLowerCase().includes(q) ||
+          (m.role || "").toLowerCase().includes(q);
+        const matchF = filter === "ALL" || status === filter;
+        const matchC = catFilter === "ALL" || (m.category || "General") === catFilter;
+        return matchQ && matchF && matchC;
+      });
+
+      const tbody = document.getElementById("attendanceBody");
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="7" style="color:var(--muted); text-align:center;">No matching records found.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(m => {
+        const rec = dayMap[m.id];
+        const status = rec ? rec.status : "Unmarked";
+        const time = rec ? rec.time : "—";
+        return `
+          <tr>
+            <td><strong>${escapeHtml(m.code)}</strong></td>
+            <td>${escapeHtml(m.name)}</td>
+            <td>${escapeHtml(m.category)} • <span style="color:var(--muted)">${escapeHtml(m.role)}</span></td>
+            <td><span class="badge badge-${escapeHtml(status)}">${escapeHtml(status)}</span></td>
+            <td style="color:var(--muted)">${escapeHtml(time)}</td>
+            <td>
+              <div class="toolbar-group">
+                <button class="btn btn-sm btn-success" onclick="markStatus('${escapeHtml(m.id)}','Present')">P</button>
+                <button class="btn btn-sm btn-danger" onclick="markStatus('${escapeHtml(m.id)}','Absent')">A</button>
+                <button class="btn btn-sm btn-warning" onclick="markStatus('${escapeHtml(m.id)}','Late')">L</button>
+              </div>
+            </td>
+            <td>
+              <div class="toolbar-group">
+                <button class="btn btn-sm btn-outline" onclick="openMemberIDCard('${escapeHtml(m.id)}')">Make ID</button>
+                <button class="btn btn-sm btn-outline" onclick="deleteMember('${escapeHtml(m.id)}')">Del</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function exportCSV() {
+      const dateStr = attDateInput.value || todayISO();
+      const dayMap = attendance[dateStr] || {};
+      const csvEscape = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+      const lines = [["Date", "ID Code", "Name", "Category", "Role", "Extra", "Status", "Marked At"].map(csvEscape).join(",")];
+
+      members.forEach(m => {
+        const rec = dayMap[m.id];
+        lines.push([dateStr, m.code, m.name, m.category, m.role, m.extra || "", rec ? rec.status : "Unmarked", rec ? rec.time : ""].map(csvEscape).join(","));
+      });
+
+      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `attendance_${dateStr}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify({ members, attendance }, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `anshu_workspace_backup_${todayISO()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function triggerImportJSON() {
+      document.getElementById("importJsonInput").click();
+    }
+
+    function handleImportJSON(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (!Array.isArray(data.members) || typeof data.attendance !== "object") {
+            throw new Error("Invalid backup file format.");
+          }
+          members = data.members;
+          attendance = data.attendance || {};
+          saveData();
+          alert("Backup restored successfully!");
+        } catch (err) {
+          alert("Restore failed: " + err.message);
+        }
+        e.target.value = "";
+      };
+      reader.readAsText(file);
+    }
+
+    function resetDemoData() {
+      if (!confirm("This clears all saved members and attendance records. Continue?")) return;
+      members = [];
+      attendance = {};
+      saveData();
+    }
+
+    function applyIDPreset(preset) {
+      const presets = {
+        student: { org: "Anshu Public School", type: "STUDENT ID", role: "Class 12 - Science", extra: "Bus Route: #4", color: "#2563eb" },
+        staff: { org: "Anshu Tech Pvt. Ltd.", type: "EMPLOYEE ID", role: "Software Engineer", extra: "Dept: Engineering", color: "#0f766e" },
+        event: { org: "TechFest 2026", type: "VIP EVENT PASS", role: "Speaker / Guest", extra: "Access: Backstage + Hall", color: "#9333ea" },
+        visitor: { org: "Anshu Corporate Hub", type: "VISITOR PASS", role: "Day Guest", extra: "Host: Front Desk", color: "#d97706" },
+        club: { org: "IronCore Fitness Club", type: "MEMBER PASS", role: "Gold Plan", extra: "Shift: Morning", color: "#dc2626" }
+      };
+      const p = presets[preset];
+      if (!p) return;
+      document.getElementById("idOrg").value = p.org;
+      document.getElementById("idType").value = p.type;
+      document.getElementById("idRole").value = p.role;
+      document.getElementById("idExtra").value = p.extra;
+      document.getElementById("idColor").value = p.color;
+      renderIDCard();
+    }
+
+    function populateIDSelect() {
+      const sel = document.getElementById("idRegisterSelect");
+      const current = sel.value;
+      sel.innerHTML = `<option value="">-- Select person or type manually --</option>` +
+        members.map(m => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)} (${escapeHtml(m.code)})</option>`).join("");
+      sel.value = current;
+    }
+
+    function openMemberIDCard(memberId) {
+      loadMemberToIDCard(memberId);
+      document.getElementById("idRegisterSelect").value = memberId;
+      switchTab("idcards");
+    }
+
+    function loadMemberToIDCard(memberId) {
+      const m = members.find(x => x.id === memberId);
+      if (!m) return;
+      document.getElementById("idName").value = m.name;
+      document.getElementById("idNumber").value = m.code;
+      document.getElementById("idType").value = (m.category || "MEMBER").toUpperCase() + " ID";
+      document.getElementById("idRole").value = m.role || "";
+      document.getElementById("idExtra").value = m.extra || "Verified Member";
+      currentPhotoDataUrl = m.photo || "";
+      renderIDCard();
+    }
+
+    function handlePhotoUpload(e) {
+      const file = e.target.files?.[0];
+      if (!file || !file.type.startsWith("image/")) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        currentPhotoDataUrl = reader.result;
+        const selectedId = document.getElementById("idRegisterSelect").value;
+        if (selectedId) {
+          const m = members.find(x => x.id === selectedId);
+          if (m) { m.photo = currentPhotoDataUrl; saveData(); }
+        }
+        renderIDCard();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearIDPhoto() {
+      currentPhotoDataUrl = "";
+      document.getElementById("idPhotoInput").value = "";
+      const selectedId = document.getElementById("idRegisterSelect").value;
+      if (selectedId) {
+        const m = members.find(x => x.id === selectedId);
+        if (m) { m.photo = ""; saveData(); }
+      }
+      renderIDCard();
+    }
+
+    function generateQRSVG(seedText) {
+      let hash = 2166136261;
+      for (let i = 0; i < seedText.length; i++) {
+        hash ^= seedText.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+      const size = 7;
+      let rects = "";
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          const corner = (r < 2 && c < 2) || (r < 2 && c > 4) || (r > 4 && c < 2);
+          hash ^= (r * 31 + c * 17);
+          hash = Math.imul(hash, 16777619);
+          if (corner || (hash & 1)) {
+            rects += `<rect x="${c * 5}" y="${r * 5}" width="4.5" height="4.5" fill="#0f172a"/>`;
+          }
+        }
+      }
+      return `<svg width="36" height="36" viewBox="0 0 35 35" xmlns="http://www.w3.org/2000/svg">${rects}</svg>`;
+    }
+
+    function buildCardHTML({ org, type, name, num, role, extra, valid, color, photoData }) {
+      const initials = name.trim().split(/\s+/).slice(0, 2).map(w => w[0]?.toUpperCase() || "").join("") || "ID";
+      const photoHtml = photoData
+        ? `<img src="${escapeHtml(photoData)}" alt="Photo" />`
+        : escapeHtml(initials);
+
+      return `
+        <div class="id-card-header" style="background:${safeColor(color)};">
+          <div class="id-card-org">${escapeHtml(org)}</div>
+          <div class="id-card-type">${escapeHtml(type)}</div>
+        </div>
+        <div class="id-card-body">
+          <div class="id-photo">${photoHtml}</div>
+          <div class="id-meta">
+            <h3>${escapeHtml(name)}</h3>
+            <div class="role">${escapeHtml(role)}</div>
+            <div class="row"><strong>ID:</strong> ${escapeHtml(num)}</div>
+            ${extra ? `<div class="row">${escapeHtml(extra)}</div>` : ""}
+          </div>
+        </div>
+        <div class="id-card-footer">
+          <div class="id-qr-box">
+            ${generateQRSVG(org + "|" + num + "|" + name)}
+            <div style="font-size:0.68rem; color:#475569;">Verified<br/>Digital Pass</div>
+          </div>
+          <div class="id-valid">
+            <div><strong>Valid Thru</strong></div>
+            <div>${escapeHtml(valid)}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderIDCard() {
+      document.getElementById("idCardPreview").innerHTML = buildCardHTML({
+        org: document.getElementById("idOrg").value || "Organization",
+        type: document.getElementById("idType").value || "ID CARD",
+        name: document.getElementById("idName").value || "Full Name",
+        num: document.getElementById("idNumber").value || "ID-001",
+        role: document.getElementById("idRole").value || "Member",
+        extra: document.getElementById("idExtra").value || "",
+        valid: document.getElementById("idValid").value || "",
+        color: document.getElementById("idColor").value || "#4f46e5",
+        photoData: currentPhotoDataUrl
+      });
+    }
+
+    function printSingleID() {
+      document.body.classList.remove("print-batch");
+      window.print();
+    }
+
+    function printBatchIDs() {
+      if (!members.length) {
+        alert("No members in the Attendance Register to batch print.");
+        return;
+      }
+      const org = document.getElementById("idOrg").value || "Organization";
+      const valid = document.getElementById("idValid").value || "";
+      const color = document.getElementById("idColor").value || "#4f46e5";
+
+      document.getElementById("batchPrintArea").innerHTML = members.map(m => `
+        <div class="id-card">
+          ${buildCardHTML({
+            org,
+            type: (m.category || "MEMBER").toUpperCase() + " ID",
+            name: m.name,
+            num: m.code,
+            role: m.role || "Member",
+            extra: m.extra || "",
+            valid,
+            color,
+            photoData: m.photo || ""
+          })}
+        </div>
+      `).join("");
+
+      document.body.classList.add("print-batch");
+      window.print();
+    }
+
+    window.addEventListener("afterprint", () => {
+      document.body.classList.remove("print-batch");
+    });
+
+    const chatBox = document.getElementById("chatBox");
+    function addChatMessage(sender, text) {
+      const div = document.createElement("div");
+      div.className = "msg " + sender;
+      div.textContent = text;
+      chatBox.appendChild(div);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function loadAISettings() {
+      const key = localStorage.getItem(STORAGE_KEY) || "";
+      const model = localStorage.getItem(STORAGE_MODEL) || "gemini-3.5-flash-lite";
+      document.getElementById("geminiKeyInput").value = key;
+      document.getElementById("geminiModelSelect").value = model;
+      document.getElementById("aiModeBadge").textContent = key
+        ? `Gemini Connected (${model})`
+        : "Smart Local Mode (No Key Needed)";
+    }
+
+    function saveAISettings() {
+      const key = document.getElementById("geminiKeyInput").value.trim();
+      const model = document.getElementById("geminiModelSelect").value;
+      if (key) localStorage.setItem(STORAGE_KEY, key);
+      localStorage.setItem(STORAGE_MODEL, model);
+      loadAISettings();
+      addChatMessage("bot", "Assistant settings updated.");
+    }
+
+    function clearAISettings() {
+      localStorage.removeItem(STORAGE_KEY);
+      document.getElementById("geminiKeyInput").value = "";
+      loadAISettings();
+      addChatMessage("bot", "API key removed. Switched back to Smart Local Mode.");
+    }
+
+    function sendQuickPrompt(text) {
+      document.getElementById("chatInput").value = text;
+      document.getElementById("chatForm").dispatchEvent(new Event("submit"));
+    }
+
+    function tryLocalCommand(prompt) {
+      const p = prompt.trim();
+      const lower = p.toLowerCase();
+      const today = todayISO();
+      const dayMap = attendance[today] || {};
+
+      if (lower === "help" || lower.includes("commands")) {
+        return (
+          "Commands available anytime:\n" +
+          "• 'Show today attendance summary'\n" +
+          "• 'Who is present today?' / 'Who is absent today?'\n" +
+          "• 'Mark [Name] Present / Absent / Late'\n" +
+          "• 'Mark all unmarked as Present'\n" +
+          "• 'Add [Name]' (adds person to register)\n" +
+          "• 'Make ID for [Name]' (opens ID card ready to print)"
+        );
+      }
+
+      if (lower.includes("summary") || lower.includes("attendance report")) {
+        const s = getDaySummary(today);
+        return `Today's (${today}) Attendance Summary:\n• Total: ${s.total}\n• Present: ${s.present}\n• Absent: ${s.absent}\n• Late: ${s.late}\n• Unmarked: ${s.unmarked}\n• Rate: ${s.pct}%`;
+      }
+
+      if (lower.includes("who is present") || lower.includes("present list")) {
+        const list = members.filter(m => dayMap[m.id]?.status === "Present");
+        if (!list.length) return `No one is marked Present yet for ${today}.`;
+        return `Present today (${today}):\n` + list.map(m => `• ${m.name} (${m.code})`).join("\n");
+      }
+
+      if (lower.includes("who is absent") || lower.includes("absent list")) {
+        const absentees = members.filter(m => dayMap[m.id]?.status === "Absent");
+        if (!absentees.length) return `No one is marked Absent for ${today}.`;
+        return `Absent today (${today}):\n` + absentees.map(m => `• ${m.name} (${m.code})`).join("\n");
+      }
+
+      if (lower.includes("mark all unmarked")) {
+        let count = 0;
+        members.forEach(m => {
+          if (!dayMap[m.id]) {
+            markStatus(m.id, "Present", today);
+            count++;
+          }
+        });
+        return `Done! Marked ${count} unmarked member(s) as Present for ${today}.`;
+      }
+
+      const markMatch = p.match(/^mark\s+(.+?)\s+(present|absent|late)$/i);
+      if (markMatch) {
+        const target = markMatch[1].trim().toLowerCase();
+        const status = markMatch[2][0].toUpperCase() + markMatch[2].slice(1).toLowerCase();
+        const found = members.find(m => m.name.toLowerCase().includes(target) || m.code.toLowerCase() === target);
+        if (!found) return `Could not find "${markMatch[1]}" in the register.`;
+        markStatus(found.id, status, today);
+        return `Marked ${found.name} (${found.code}) as ${status} for ${today}.`;
+      }
+
+      const addMatch = p.match(/^add\s+(.+)$/i);
+      if (addMatch) {
+        const newName = addMatch[1].trim();
+        const newCode = "ID-" + (101 + members.length);
+        members.push({ id: "m_" + Date.now(), name: newName, code: newCode, category: "General", role: "Member", extra: "", photo: "" });
+        saveData();
+        return `Added ${newName} (${newCode}) to the Live Attendance Register.`;
+      }
+
+      const idMatch = p.match(/^(?:make|create)\s+id(?:\s+card)?\s+for\s+(.+)$/i);
+      if (idMatch) {
+        const target = idMatch[1].trim().toLowerCase();
+        const found = members.find(m => m.name.toLowerCase().includes(target) || m.code.toLowerCase() === target);
+        if (found) {
+          openMemberIDCard(found.id);
+          return `Loaded ${found.name} (${found.code}) into the ID Card Generator!`;
+        }
+        document.getElementById("idName").value = idMatch[1].trim();
+        renderIDCard();
+        switchTab("idcards");
+        return `Opened ID Card Generator for "${idMatch[1].trim()}".`;
+      }
+
+      return null;
+    }
+
+    async function callGemini(prompt) {
+      const apiKey = localStorage.getItem(STORAGE_KEY);
+      const model = localStorage.getItem(STORAGE_MODEL) || "gemini-3.5-flash-lite";
+      if (!apiKey) return null;
+
+      const s = getDaySummary(todayISO());
+      const systemContext = `You are Anshu AI Assistant inside a live Attendance Register and Universal ID Card Generator web app. Today's date is ${todayISO()}. Current register has ${s.total} members (${s.present} present, ${s.absent} absent, ${s.late} late, ${s.unmarked} unmarked). Be concise and helpful.`;
+
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-goog-api-key": apiKey
+          },
+          body: JSON.stringify({
+            system_instruction: { parts: [{ text: systemContext }] },
+            contents: [{ role: "user", parts: [{ text: prompt }] }]
+          })
+        }
+      );
+
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(`API ${res.status}: ${errText.slice(0, 180)}`);
+      }
+      const data = await res.json();
+      return data?.candidates?.[0]?.content?.parts?.[0]?.text || "No response returned.";
+    }
+
+    document.getElementById("chatForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const input = document.getElementById("chatInput");
+      const prompt = input.value.trim();
+      if (!prompt) return;
+      input.value = "";
+      addChatMessage("user", prompt);
+
+      const localReply = tryLocalCommand(prompt);
+      if (localReply) {
+        addChatMessage("bot", localReply);
+        return;
+      }
+
+      const apiKey = localStorage.getItem(STORAGE_KEY);
+      if (!apiKey) {
+        addChatMessage("bot", "I'm in Smart Local Mode. Try 'Help', 'Add Rahul', 'Mark Rahul Present', or 'Make ID for Rahul' — or add a Gemini API key in Settings for full AI chat.");
+        return;
+      }
+
+      addChatMessage("bot", "Thinking...");
+      const lastMsg = chatBox.lastElementChild;
+      try {
+        const reply = await callGemini(prompt);
+        lastMsg.textContent = reply;
+      } catch (err) {
+        lastMsg.textContent = "Gemini API error: " + err.message;
+      }
+    });
+
+    function refreshAll() {
+      populateCategoryFilter();
+      renderAttendance();
+      populateIDSelect();
+      renderIDCard();
+    }
+
+    loadAISettings();
+    refreshAll();
+    addChatMessage("bot", "Hello! Anshu AI All-in-One is ready. Use chat to mark attendance, add people, generate ID cards, or open your linked AI Studio app.");
+  </script>
+</body>
+</html>
